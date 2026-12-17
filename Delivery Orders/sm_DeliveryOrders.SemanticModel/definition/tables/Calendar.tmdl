@@ -1,0 +1,159 @@
+/// Calendar table for delivery order date filtering and weekly overview.
+table Calendar
+	lineageTag: cf662ed1-06f6-47e7-9bfb-730d819dbd44
+
+	column Date
+		lineageTag: e57f351a-6d9d-4fcf-955e-26e2d934c49e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: eb941fd8-b541-43a3-8ade-db50fdf35b18
+			defaultHierarchy: LocalDateTable_e9fc1b3e-5b40-4153-87c1-f23b06193752.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		lineageTag: 9fefc35c-c81e-4e92-bf30-6bd63c3bb0bf
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 27296502-1b15-40ae-9edc-b4840951dafc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		lineageTag: 2e614fef-5af6-4c3d-84cb-76d2fe315f78
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Short'
+		lineageTag: b13d9c8e-641d-4672-9ff7-2fe8c50be21d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Short]
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year'
+		lineageTag: 283ebbfd-b73b-4d1e-88e6-32e556c77ede
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Year]
+		sortByColumn: 'Year Week'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Nr'
+		lineageTag: 7b7c4e33-5b3a-4523-b002-35fd2cddf51f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Week Nr]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Week'
+		lineageTag: f3a8097f-4c97-4437-9944-80a31d79bc16
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year Week]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Label'
+		lineageTag: a62e3133-956d-48e0-99d1-0857a0f91c40
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week Label]
+		sortByColumn: 'Year Week'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		lineageTag: 2aed682e-a53d-4e90-b327-dd629c20b8b5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Day]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		lineageTag: 27da832b-5cd2-43e3-a3f2-9ea70f5c04f2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Name]
+		sortByColumn: 'Day of Week'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Short'
+		lineageTag: c3369603-0b50-41e8-9f69-c643401dbbf3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Short]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: cced6e7e-3f70-45cd-af66-91142fe43f2e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week'
+		lineageTag: 895675d4-a016-4c91-beb3-bcc8710daa7d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Day of Week]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// ISO week-numbering year (the year the ISO week belongs to)
+	column 'Week Year'
+		lineageTag: 5e99447b-43d4-45d3-91ca-cf48f9a163b2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				VAR _minDate = DATE(2025, 1, 1)
+				VAR _maxDate = DATE(2027, 12, 31)
+				RETURN
+				ADDCOLUMNS(
+				    CALENDAR(_minDate, _maxDate),
+				    "Year", YEAR([Date]),
+				    "Month", MONTH([Date]),
+				    "Month Name", FORMAT([Date], "MMMM"),
+				    "Month Short", FORMAT([Date], "MMM"),
+				    "Month Year", FORMAT([Date], "MMM YYYY"),
+				    "Week Nr", WEEKNUM([Date], 21),
+				    "Week Year", YEAR([Date] - WEEKDAY([Date], 2) + 4),
+				    "Year Week", YEAR([Date] - WEEKDAY([Date], 2) + 4) * 100 + WEEKNUM([Date], 21),
+				    "Week Label", "W" & FORMAT(WEEKNUM([Date], 21), "00") & " " & YEAR([Date] - WEEKDAY([Date], 2) + 4),
+				    "Day", DAY([Date]),
+				    "Day Name", FORMAT([Date], "dddd"),
+				    "Day Short", FORMAT([Date], "ddd"),
+				    "Quarter", "Q" & FORMAT(ROUNDUP(MONTH([Date])/3, 0), "0"),
+				    "Day of Week", WEEKDAY([Date], 2)
+				)
+

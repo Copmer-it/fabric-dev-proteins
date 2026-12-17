@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Delivery Orders"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8cb655f9-ffea-b203-4542-17ef0d93115b"
+  }
+}

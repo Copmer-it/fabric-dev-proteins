@@ -1,0 +1,179 @@
+table GeneratedDeliveryNotes
+	lineageTag: a13f840e-fd65-4a7b-b069-6909aac066cc
+
+	/// Number of delivery notes successfully generated for the current filter context
+	measure 'Notes Generated' = CALCULATE ( COUNTROWS ( FILTER ( GeneratedDeliveryNotes, GeneratedDeliveryNotes[status] = "OK" ) ), FILTER ( DeliveryOrders, [Visible Orders] > 0 ) )
+		formatString: #,##0
+		displayFolder: Metrics
+		lineageTag: 0f991d0d-a018-42e5-9f79-dea4def0018a
+
+	/// Timestamp of the most recent PDF generation run for the current filter context
+	measure 'Last Generated' = FORMAT ( CALCULATE ( MAX ( GeneratedDeliveryNotes[generatedAt] ), FILTER ( DeliveryOrders, [Visible Orders] > 0 ) ), "DD-MM-YYYY HH:MM" )
+		displayFolder: Metrics
+		lineageTag: 6e883937-b797-40a4-acf0-6aaf03fe6bee
+
+	/// SharePoint link to the waybill (latest upload in the current context). Used by the "Open" column.
+	measure 'Waybill Link' =
+			VAR _latest =
+			    TOPN (
+			        1,
+			        FILTER ( GeneratedDeliveryNotes, NOT ISBLANK ( GeneratedDeliveryNotes[sharepointUrl] ) ),
+			        GeneratedDeliveryNotes[uploadedAt], DESC
+			    )
+			RETURN
+			    MAXX ( _latest, GeneratedDeliveryNotes[sharepointUrl] )
+		dataCategory: WebUrl
+
+	/// Readable SharePoint location of the waybill (library/folder/year/week/file). Blank until uploaded.
+	measure 'SharePoint Path' =
+			VAR _url = [Waybill Link]
+			VAR _site = "/sites/AarhusProtein/"
+			VAR _pos = SEARCH ( _site, _url, 1, 0 )
+			VAR _path = IF ( _pos > 0, MID ( _url, _pos + LEN ( _site ), 4000 ), _url )
+			RETURN
+			    IF ( NOT ISBLANK ( _url ), SUBSTITUTE ( _path, "%20", " " ) )
+		displayFolder: Links
+		lineageTag: 3de1fd39-9167-4f16-924f-b35e0f98a43e
+
+	/// Waybill rows to show: those of the visible orders (search or selected week)
+	measure 'Visible Notes' = CALCULATE ( COUNTROWS ( GeneratedDeliveryNotes ), FILTER ( DeliveryOrders, [Visible Orders] > 0 ) )
+		formatString: 0
+		displayFolder: Search
+		lineageTag: 29c5aecf-5356-42b2-a5b5-7fa8e646f9b8
+
+	/// When the waybill was last generated. A measure, not the raw column: grouping a visual by the
+	/// DirectQuery datetime column makes cross-table filters compare exact timestamps, which fails on precision.
+	measure 'Generated At' = MAX ( GeneratedDeliveryNotes[generatedAt] )
+		formatString: dd-MM-yyyy HH:mm
+		lineageTag: e90a7a98-16a8-4cca-b093-6ebcfe06530f
+
+	column orderNumber
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: be5ea744-a55c-48da-899b-ca3e42bc3a4f
+		summarizeBy: none
+		sourceColumn: orderNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: c7d2cf57-e0bb-4750-9a4f-4edbf2204527
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekNumber
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 020d8d42-a9b0-4b21-a265-18ebb113973b
+		summarizeBy: none
+		sourceColumn: weekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column filename
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 75a5b210-f37e-4fb4-a515-9191c819afbe
+		summarizeBy: none
+		sourceColumn: filename
+
+		annotation SummarizationSetBy = Automatic
+
+	column onelakePath
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 5c485fb6-b45b-4ee6-aaf7-9e0b266d14fa
+		summarizeBy: none
+		sourceColumn: onelakePath
+
+		annotation SummarizationSetBy = Automatic
+
+	column generatedAt
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 601e0d52-0104-4845-ab61-2f3b2beda819
+		summarizeBy: none
+		sourceColumn: generatedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column sizeKb
+		dataType: double
+		sourceProviderType: float
+		lineageTag: 09885830-ef1b-45df-b8bb-c9a1176e7205
+		summarizeBy: sum
+		sourceColumn: sizeKb
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column status
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: 3aca9a01-79af-41a7-a008-89a0dd88447a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Direct OneLake URL to open the generated PDF
+	column fileUrl = "https://app.fabric.microsoft.com/groups/0146430d-3680-4486-9790-c21f1a98f87f/storage/98b565cc-add8-48fd-987f-7855e72a692e/" & GeneratedDeliveryNotes[onelakePath]
+		dataType: string
+		lineageTag: 8c4e7e96-156d-4707-8f88-8e2db308b849
+		dataCategory: WebUrl
+		summarizeBy: none
+
+	column sharepointUrl
+		dataType: string
+		sourceProviderType: varchar(8000)
+		lineageTag: ab3e5609-8e4c-4559-8813-252e66d5b320
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: sharepointUrl
+
+		annotation SummarizationSetBy = Automatic
+
+	column uploadedAt
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 05ee8969-4870-4720-a4ed-a5f814f50586
+		summarizeBy: none
+		sourceColumn: uploadedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column version
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000201
+		summarizeBy: none
+		sourceColumn: version
+
+	column versionDate
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000202
+		summarizeBy: none
+		sourceColumn: versionDate
+
+	partition GeneratedDeliveryNotes = m
+		mode: directQuery
+		source =
+				let
+				    Source = Sql.Databases("inccsivbjpvu5m2tonv4qy6nne-bvbumamag2dejf4qyiprvghyp4.datawarehouse.fabric.microsoft.com"),
+				    SkodLort = Source{[Name="lh_DeliveryOrders"]}[Data],
+				    Result = SkodLort{[Schema="dbo",Item="generateddeliverynotes"]}[Data]
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

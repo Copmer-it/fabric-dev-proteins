@@ -1,0 +1,306 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "eeb3cde17b99da4bd236",
+  "position": {
+    "x": 24,
+    "y": 464,
+    "z": 3000,
+    "height": 240,
+    "width": 1232,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GeneratedDeliveryNotes"
+                    }
+                  },
+                  "Property": "filename"
+                }
+              },
+              "queryRef": "GeneratedDeliveryNotes.filename",
+              "nativeQueryRef": "filename",
+              "displayName": "File name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "dischargeCity"
+                }
+              },
+              "queryRef": "DeliveryOrders.dischargeCity",
+              "nativeQueryRef": "dischargeCity",
+              "displayName": "Destination"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GeneratedDeliveryNotes"
+                    }
+                  },
+                  "Property": "SharePoint Path"
+                }
+              },
+              "queryRef": "GeneratedDeliveryNotes.SharePoint Path",
+              "nativeQueryRef": "SharePoint Path",
+              "displayName": "SharePoint path"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GeneratedDeliveryNotes"
+                    }
+                  },
+                  "Property": "Waybill Link"
+                }
+              },
+              "queryRef": "GeneratedDeliveryNotes.Waybill Link",
+              "nativeQueryRef": "Waybill Link",
+              "displayName": "Open"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GeneratedDeliveryNotes"
+                    }
+                  },
+                  "Property": "Generated At"
+                }
+              },
+              "queryRef": "GeneratedDeliveryNotes.Generated At",
+              "nativeQueryRef": "Generated At",
+              "displayName": "Generated at"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GeneratedDeliveryNotes"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "GeneratedDeliveryNotes.status",
+              "nativeQueryRef": "status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "mapUrl"
+                }
+              },
+              "queryRef": "DeliveryOrders.mapUrl",
+              "nativeQueryRef": "mapUrl",
+              "displayName": "Map"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "GeneratedDeliveryNotes"
+                  }
+                },
+                "Property": "Generated At"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "urlIcon": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Generated delivery notes'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "87c99dd3a3dfa230c3e3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "GeneratedDeliveryNotes"
+              }
+            },
+            "Property": "filename"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a750a3325dc2697895a5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "GeneratedDeliveryNotes"
+              }
+            },
+            "Property": "status"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "75d9ae4aa2966cda1586",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "mapUrl"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "33b702c5aa77b773ef92",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "GeneratedDeliveryNotes"
+              }
+            },
+            "Property": "Waybill Link"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ccae2873231ba8cd2446",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "GeneratedDeliveryNotes"
+              }
+            },
+            "Property": "Visible Notes"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "GeneratedDeliveryNotes",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 1,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Visible Notes"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "isHiddenInViewMode": true
+      }
+    ]
+  }
+}

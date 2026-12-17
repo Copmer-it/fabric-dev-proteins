@@ -1,0 +1,165 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "4013fbe4-c150-b153-4e3e-16331cfd7cc3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "LIVE_MODE": {
+              "value": {
+                "value": "@pipeline().parameters.live_mode",
+                "type": "Expression"
+              },
+              "type": "bool"
+            },
+            "SOURCE_FOLDER": {
+              "value": {
+                "value": "@pipeline().parameters.source_folder",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "PROCESS_FROM_DATE": {
+              "value": {
+                "value": "@if(empty(pipeline().parameters.process_from_date), formatDateTime(addDays(utcNow(), -14), 'yyyy-MM-ddTHH:mm:ssZ'), pipeline().parameters.process_from_date)",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "1 Mail PDFs to lakehouse",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "2f802486-06a5-a9d3-47a2-724c26d147c9",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "2 Read order PDFs",
+        "dependsOn": [
+          {
+            "activity": "1 Mail PDFs to lakehouse",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "5d89a6a4-8c8f-97ff-4796-5af6605e4248",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "order_numbers": {
+              "value": {
+                "value": "@pipeline().parameters.order_numbers",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "3 Generate waybills",
+        "dependsOn": [
+          {
+            "activity": "2 Read order PDFs",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "a329d3d3-6414-bb97-403d-41f078adabbc",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "4 Upload waybills to SharePoint",
+        "dependsOn": [
+          {
+            "activity": "3 Generate waybills",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "a3b4f711-ffa1-b87e-43bf-63417172b884",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:30:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "5 Refresh semantic model",
+        "dependsOn": [
+          {
+            "activity": "4 Upload waybills to SharePoint",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "live_mode": {
+        "type": "bool",
+        "defaultValue": false
+      },
+      "source_folder": {
+        "type": "string",
+        "defaultValue": "Cefetra bookings faba hulls"
+      },
+      "process_from_date": {
+        "type": "string",
+        "defaultValue": "2000-01-01T00:00:00Z"
+      },
+      "order_numbers": {
+        "type": "string",
+        "defaultValue": "all"
+      }
+    },
+    "concurrency": 1
+  }
+}

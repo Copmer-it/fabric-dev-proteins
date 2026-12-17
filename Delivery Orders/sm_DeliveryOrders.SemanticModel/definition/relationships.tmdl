@@ -1,0 +1,25 @@
+relationship 32788c02-7d0c-46bc-9c97-c5d72492c74c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DeliveryOrders.'Loading Date'
+	toColumn: LocalDateTable_9ae973e8-4cf6-493d-b250-6f39e3776c2b.Date
+
+relationship eb941fd8-b541-43a3-8ade-db50fdf35b18
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_e9fc1b3e-5b40-4153-87c1-f23b06193752.Date
+
+relationship GeneratedDeliveryNotes_orderNumber_DeliveryOrders_orderNumber
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: GeneratedDeliveryNotes.orderNumber
+	toColumn: DeliveryOrders.orderNumber
+
+relationship 'DeliveryOrders_Loading Date_Calendar_Date'
+	isActive: false
+	fromColumn: DeliveryOrders.'Loading Date'
+	toColumn: Calendar.Date
+
+relationship OrderChanges_orderNumber_DeliveryOrders_orderNumber
+	fromColumn: OrderChanges.orderNumber
+	toColumn: DeliveryOrders.orderNumber
+

@@ -1,0 +1,25 @@
+/// "Changed within" slicer for the Change log (not related; applied by the measure Visible Changes)
+table 'Changed Within'
+	lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000311
+
+	column 'Changed within'
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000312
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Changed within]
+		sortByColumn: Days
+
+	column Days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000313
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Days]
+
+	partition 'Changed Within' = calculated
+		mode: import
+		source = DATATABLE ( "Changed within", STRING, "Days", INTEGER, { { "Last 7 days", 7 }, { "Last 14 days", 14 }, { "Last 30 days", 30 }, { "All", 100000 } } )
+

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "chglog000000000000p1",
+  "displayName": "Change log",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "pageBinding": {
+    "name": "chglogdrillbinding01",
+    "type": "Drillthrough",
+    "referenceScope": "CrossReport",
+    "acceptsFilterContext": "None",
+    "parameters": [
+      {
+        "name": "chglogdrillparam001",
+        "boundFilter": "chglogdrillorder0001",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "orderNumber"
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "chglogdrillorder0001",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "orderNumber"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_do1_intakeOrderMail"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4013fbe4-c150-b153-4e3e-16331cfd7cc3"
+  }
+}

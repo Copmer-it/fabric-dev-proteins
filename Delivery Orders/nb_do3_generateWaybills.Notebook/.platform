@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_do3_generateWaybills"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5d89a6a4-8c8f-97ff-4796-5af6605e4248"
+  }
+}

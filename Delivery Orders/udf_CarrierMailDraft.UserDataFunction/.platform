@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "UserDataFunction",
+    "displayName": "udf_CarrierMailDraft"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d72b1573-349b-aceb-4bb7-5e86e90c5b7a"
+  }
+}

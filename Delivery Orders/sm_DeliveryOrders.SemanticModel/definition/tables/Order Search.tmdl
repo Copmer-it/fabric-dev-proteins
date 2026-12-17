@@ -1,0 +1,17 @@
+/// All order numbers, for the search box. Not related to other tables, so the search always sees every order.
+table 'Order Search'
+	lineageTag: 8424117a-2e45-4103-ae6c-c0b73944c796
+
+	column 'Order #'
+		dataType: string
+		lineageTag: 12ef5334-fee3-4e29-a0c3-03f3b12994be
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order #]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Order Search' = calculated
+		mode: import
+		source = DISTINCT ( SELECTCOLUMNS ( DeliveryOrders, "Order #", DeliveryOrders[orderNumber] ) )
+

@@ -1,0 +1,174 @@
+table CarrierMails
+	lineageTag: cd4b4eb6-e2c4-4db7-9d3c-59bcc57beb4c
+
+	/// Loading week the carrier mail button points at: the searched order's loading week, else the single week picked in the Week slicer
+	measure 'Carrier Mail Week' =
+			VAR _search = ISFILTERED ( 'Order Search'[Order #] )
+			VAR _ord = SELECTEDVALUE ( 'Order Search'[Order #] )
+			VAR _ld = IF ( _search && NOT ISBLANK ( _ord ), CALCULATE ( MAX ( DeliveryOrders[Loading Date] ), DeliveryOrders[orderNumber] = _ord ) )
+			RETURN
+			    IF (
+			        _search,
+			        IF ( NOT ISBLANK ( _ld ), "W" & FORMAT ( WEEKNUM ( _ld, 21 ), "00" ) & " " & YEAR ( _ld - WEEKDAY ( _ld, 2 ) + 4 ) ),
+			        SELECTEDVALUE ( Calendar[Week Label] )
+			    )
+		displayFolder: Links
+		lineageTag: 35b4364f-40e3-4990-b585-0d0d0a335873
+
+	/// Download link to "Carrier mail W<ww> <yyyy>.eml" for that week (opens in Outlook as an unsent mail)
+	measure 'Carrier Mail Link' =
+			VAR _wk = [Carrier Mail Week]
+			VAR _url = IF ( NOT ISBLANK ( _wk ), CALCULATE ( MAX ( CarrierMails[sharepointUrl] ), FILTER ( ALL ( CarrierMails ), CarrierMails[weekNumber] & " " & CarrierMails[year] = _wk ) ) )
+			RETURN IF ( NOT ISBLANK ( _url ), _url & "?download=1" )
+		displayFolder: Links
+		lineageTag: e9bcc5aa-7ce1-4e83-a711-aa4b76d5bf48
+		dataCategory: WebUrl
+
+	/// Text on the carrier mail button
+	measure 'Carrier Mail Label' =
+			VAR _wk = [Carrier Mail Week]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _wk ), "Pick one week for the carrier mail",
+			        ISBLANK ( [Carrier Mail Link] ), "No carrier mail for " & _wk & " yet",
+			        "✉  Carrier mail " & _wk
+			    )
+		displayFolder: Links
+		lineageTag: a34356d6-c197-41ed-8246-ff430bd7d2e8
+
+	/// Fixed label of the Mail button (a measure, so the button shows it reliably)
+	measure 'Carrier Mail Button' = IF ( [Can Use Mail], "✉  Mail", " " )
+		displayFolder: Links
+		lineageTag: 7d204915-0550-4e53-a2f6-3eaa0c000f53
+
+	/// TRUE for internal users (sign-in ends with @copmer.com): they get the Mail button (draft in copenhagen.execution); everyone else gets the .eml file button
+	measure 'Is Internal User' = RIGHT ( LOWER ( USERPRINCIPALNAME () ), 11 ) = "@copmer.com"
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000101
+
+	/// Week passed to the Mail button's data function; blank for external users, which disables the button
+	measure 'Mail Week (internal)' = IF ( [Can Use Mail], [Carrier Mail Week] )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000102
+
+	/// Mail button colour: dark blue for internal users, white (invisible on the page) for external users
+	measure 'Mail Button Color' = IF ( [Can Use Mail], "#1F4E79", "#FFFFFF" )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000103
+
+	/// Mail button colour when disabled (no single week picked): grey for internal users, white for external users
+	measure 'Mail Button Disabled Color' = IF ( [Can Use Mail], "#A6A6A6", "#FFFFFF" )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000104
+
+	/// Tooltip of the Mail button (internal users only)
+	measure 'Mail Button Tooltip' = IF ( [Can Use Mail], "Creates the selected week's carrier mail as a draft in copenhagen.execution (not sent). Add recipients and send it from Outlook.", " " )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000105
+
+	/// Text of the .eml file button: external users only
+	measure 'Mail File Button' = IF ( NOT [Can Use Mail], [Carrier Mail Label], " " )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000106
+
+	/// Link of the .eml file button: external users only
+	measure 'Mail File Link' = IF ( NOT [Can Use Mail], [Carrier Mail Link] )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000107
+		dataCategory: WebUrl
+
+	/// Tooltip of the .eml file button: external users only
+	measure 'Mail File Tooltip' = IF ( NOT [Can Use Mail], "Opens the selected week's carrier mail with all waybills (.eml) in your own Outlook. Add recipients and send it from there.", " " )
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000108
+
+	/// TRUE for users allowed to use the Mail button: internal AND on the allow-list below (lowercase UPNs). Everyone else gets the .eml file button, like guests.
+	measure 'Can Use Mail' = [Is Internal User] && LOWER ( USERPRINCIPALNAME () ) IN { "kim.bech-hansen@copmer.com" }
+		displayFolder: Links
+		lineageTag: 5b0e7c1a-1d2e-4f3a-9b8c-000000000109
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 37c34545-0a10-4fc2-8210-1bf4c5f0b5de
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekNumber
+		dataType: string
+		lineageTag: 43513366-2fe7-4818-935a-184165552c66
+		summarizeBy: none
+		sourceColumn: weekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column filename
+		dataType: string
+		lineageTag: e128a688-a635-484a-88d7-8dce40ee6b9b
+		summarizeBy: none
+		sourceColumn: filename
+
+		annotation SummarizationSetBy = Automatic
+
+	column contentHash
+		dataType: string
+		isHidden
+		lineageTag: 999c29ad-eaeb-4d67-8bde-74cdad6084c5
+		summarizeBy: none
+		sourceColumn: contentHash
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b1e0c15-feb5-40e7-8a35-83cbc55907b6
+		summarizeBy: sum
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column waybills
+		dataType: int64
+		formatString: 0
+		lineageTag: c3ac17c1-5942-4f36-b982-21c57d831037
+		summarizeBy: sum
+		sourceColumn: waybills
+
+		annotation SummarizationSetBy = Automatic
+
+	column sharepointUrl
+		dataType: string
+		lineageTag: b05aeb28-05f5-40dc-8fe0-264392728d37
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: sharepointUrl
+
+		annotation SummarizationSetBy = Automatic
+
+	column builtAt
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a7086b90-aa42-44d4-a617-49f2c7baf61d
+		summarizeBy: none
+		sourceColumn: builtAt
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CarrierMails = m
+		mode: directQuery
+		source =
+				let
+				    Source = Sql.Databases("inccsivbjpvu5m2tonv4qy6nne-bvbumamag2dejf4qyiprvghyp4.datawarehouse.fabric.microsoft.com"),
+				    SkodLort = Source{[Name="lh_DeliveryOrders"]}[Data],
+				    Result = SkodLort{[Schema="dbo",Item="carriermails"]}[Data]
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

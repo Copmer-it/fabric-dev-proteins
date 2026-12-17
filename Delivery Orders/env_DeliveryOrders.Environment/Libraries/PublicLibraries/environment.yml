@@ -1,0 +1,5 @@
+dependencies:
+  - pip:
+      - pypdf==7.0.1
+      - reportlab==5.1.0
+      - pdfplumber==0.11.9

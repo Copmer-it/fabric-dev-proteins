@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: da-DK
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DeliveryOrders","GeneratedDeliveryNotes"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode","WebModelingEdit"]
+
+ref table DeliveryOrders
+ref table Calendar
+ref table DateTableTemplate_f9a2db51-7735-488f-9739-48f5828ed123
+ref table LocalDateTable_9ae973e8-4cf6-493d-b250-6f39e3776c2b
+ref table LocalDateTable_e9fc1b3e-5b40-4153-87c1-f23b06193752
+ref table GeneratedDeliveryNotes
+ref table 'Order Search'
+ref table CarrierMails
+ref table OrderChanges
+ref table CarrierMailDrafts
+ref table 'Change Impact'
+ref table 'Changed Within'
+
+ref cultureInfo en-US
+

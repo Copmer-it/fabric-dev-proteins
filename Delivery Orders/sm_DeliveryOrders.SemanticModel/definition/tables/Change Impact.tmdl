@@ -1,0 +1,25 @@
+/// Impact slicer for the Change log (not related; applied by the measure Visible Changes)
+table 'Change Impact'
+	lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000301
+
+	column Impact
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000302
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Impact]
+		sortByColumn: 'Impact Order'
+
+	column 'Impact Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000303
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Impact Order]
+
+	partition 'Change Impact' = calculated
+		mode: import
+		source = DATATABLE ( "Impact", STRING, "Impact Order", INTEGER, { { "🔴 Action", 1 }, { "🟠 Check", 2 }, { "⚪ Info", 3 } } )
+

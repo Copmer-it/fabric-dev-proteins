@@ -1,0 +1,149 @@
+table CarrierMailDrafts
+	lineageTag: 140ba506-0577-4142-9358-1c745f0d0d83
+
+	/// Status next to the Mail button: blank (no draft yet), the current draft, or a warning that orders changed since it.
+	measure 'Draft Status' =
+			VAR _wk = [Carrier Mail Week]
+			VAR _t = FILTER ( ALL ( CarrierMailDrafts ), CarrierMailDrafts[weekNumber] & " " & CarrierMailDrafts[year] = _wk )
+			// latest draft that was actually created (errors only show in the click's own message)
+			VAR _ok = FILTER ( _t, CarrierMailDrafts[result] <> "ERROR" )
+			VAR _okId = MAXX ( _ok, CarrierMailDrafts[id] )
+			VAR _r = FILTER ( _ok, CarrierMailDrafts[id] = _okId )
+			VAR _okAt = MAXX ( _r, CarrierMailDrafts[requestedAtUtc] )
+			VAR _built = CALCULATE ( MAX ( CarrierMails[builtAt] ), FILTER ( ALL ( CarrierMails ), CarrierMails[weekNumber] & " " & CarrierMails[year] = _wk ) )
+			VAR _outdated = NOT ISBLANK ( _okId ) && ( ISBLANK ( _built ) || _built > _okAt )
+			VAR _at = MAXX ( _r, CarrierMailDrafts[requestedAt] )
+			VAR _by = MAXX ( _r, CarrierMailDrafts[requestedBy] )
+			VAR _who = IF ( NOT ISBLANK ( _by ), LEFT ( _by, SEARCH ( "@", _by & "@" ) - 1 ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT [Can Use Mail] || ISBLANK ( _wk ) || ISBLANK ( _okId ), " ",
+			        _outdated && ISBLANK ( _built ), "⚠ No orders left this week; the draft is outdated",
+			        _outdated, "⚠ Orders changed since the draft. Click Mail again",
+			        "✔ Draft " & FORMAT ( _at, "dd-MM HH:mm" ) & IF ( NOT ISBLANK ( _who ), " · " & _who )
+			    )
+		displayFolder: Mail
+		lineageTag: 9e83ab0c-9e0e-4843-aafd-670487c37003
+
+	/// Font colour for Draft Status: orange when orders changed since the draft, otherwise green
+	measure 'Draft Status Color' =
+			VAR _wk = [Carrier Mail Week]
+			VAR _t = FILTER ( ALL ( CarrierMailDrafts ), CarrierMailDrafts[weekNumber] & " " & CarrierMailDrafts[year] = _wk )
+			// latest draft that was actually created (errors only show in the click's own message)
+			VAR _ok = FILTER ( _t, CarrierMailDrafts[result] <> "ERROR" )
+			VAR _okId = MAXX ( _ok, CarrierMailDrafts[id] )
+			VAR _r = FILTER ( _ok, CarrierMailDrafts[id] = _okId )
+			VAR _okAt = MAXX ( _r, CarrierMailDrafts[requestedAtUtc] )
+			VAR _built = CALCULATE ( MAX ( CarrierMails[builtAt] ), FILTER ( ALL ( CarrierMails ), CarrierMails[weekNumber] & " " & CarrierMails[year] = _wk ) )
+			VAR _outdated = NOT ISBLANK ( _okId ) && ( ISBLANK ( _built ) || _built > _okAt )
+			RETURN IF ( _outdated, "#B45F06", "#2E7D32" )
+		displayFolder: Mail
+		lineageTag: a8bee7c5-0688-4068-a954-15255806644c
+
+	column id
+		dataType: int64
+		isHidden
+		lineageTag: 951ee666-5a0a-4c47-a0fa-fe0e84962734
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: f441e027-76f2-4c9e-b313-72e7c49ef406
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekNumber
+		dataType: string
+		lineageTag: 7be36f52-00eb-4b72-aa4e-3162413cacdb
+		summarizeBy: none
+		sourceColumn: weekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column requestedAt
+		dataType: dateTime
+		formatString: dd-MM-yyyy HH:mm
+		lineageTag: 65039df3-3e18-4292-b242-2787ba7f4d88
+		summarizeBy: none
+		sourceColumn: requestedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column requestedBy
+		dataType: string
+		lineageTag: 8bf15d2d-fe0b-48f1-aff6-a6519b2eb4d8
+		summarizeBy: none
+		sourceColumn: requestedBy
+
+		annotation SummarizationSetBy = Automatic
+
+	column result
+		dataType: string
+		lineageTag: 8414249d-f8d8-46be-9658-3af87690d763
+		summarizeBy: none
+		sourceColumn: result
+
+		annotation SummarizationSetBy = Automatic
+
+	column message
+		dataType: string
+		lineageTag: cbe5c66b-eb79-41b2-9a71-8d5352e2e2b3
+		summarizeBy: none
+		sourceColumn: message
+
+		annotation SummarizationSetBy = Automatic
+
+	column statusText
+		dataType: string
+		lineageTag: 7a4c3eb1-8e2f-4426-9cae-a4281f926d7e
+		summarizeBy: none
+		sourceColumn: statusText
+
+		annotation SummarizationSetBy = Automatic
+
+	column waybills
+		dataType: int64
+		lineageTag: ce68970b-9a9a-4fb1-9fd9-3d0d4c1ee997
+		summarizeBy: none
+		sourceColumn: waybills
+
+		annotation SummarizationSetBy = Automatic
+
+	column draftId
+		dataType: string
+		isHidden
+		lineageTag: 7c7bb3be-ba4c-4e54-9dc4-a3decdfabcf8
+		summarizeBy: none
+		sourceColumn: draftId
+
+		annotation SummarizationSetBy = Automatic
+
+	column requestedAtUtc
+		dataType: dateTime
+		isHidden
+		formatString: dd-MM-yyyy HH:mm
+		lineageTag: c7731c04-afe2-4295-9688-a912aff34128
+		summarizeBy: none
+		sourceColumn: requestedAtUtc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CarrierMailDrafts = m
+		mode: directQuery
+		source =
+				let
+				    Source = Sql.Database("inccsivbjpvu5m2tonv4qy6nne-bvbumamag2dejf4qyiprvghyp4.database.fabric.microsoft.com", "sqldb_DeliveryOrders-15afadbe-c95b-4ace-892f-72073fdd86e4",
+				        [Query = "SELECT id, year, weekNumber, requestedAt, requestedBy, result, message, statusText, waybills, draftId, COALESCE(requestedAtUtc, DATEADD(hour, -1, requestedAt)) AS requestedAtUtc FROM dbo.CarrierMailDrafts"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

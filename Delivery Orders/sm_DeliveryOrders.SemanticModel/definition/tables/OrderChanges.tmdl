@@ -1,0 +1,270 @@
+table OrderChanges
+	lineageTag: 26600630-56f0-4cfb-8452-f66f328ce163
+
+	/// Number of field changes logged for the order(s) in context
+	measure 'Change Count' = COUNTROWS ( OrderChanges )
+		formatString: 0
+		displayFolder: Changes
+		lineageTag: 28318496-c85e-426a-addf-c17d49756576
+
+	/// Heading of the change pop-up: date of the latest change
+	measure 'Change Title' =
+			VAR _n = [Change Count]
+			VAR _d = MAX ( OrderChanges[changedAt] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _n ), "No changes since the first order",
+			        ISBLANK ( _d ), "Modified (date unknown)",
+			        "Last modified " & FORMAT ( _d, "dd-MM-yyyy" )
+			    )
+		displayFolder: Changes
+		lineageTag: 7c629d08-c2b2-43f2-87b4-0996baf218a5
+
+	/// Old value of the field in the order's latest modification (blank if the field changed only earlier)
+	measure 'Latest Old' =
+			VAR _last = CALCULATE ( MAX ( OrderChanges[changedAt] ), REMOVEFILTERS ( OrderChanges[fieldLabel] ) )
+			RETURN IF ( NOT ISEMPTY ( OrderChanges ), CALCULATE ( MAX ( OrderChanges[oldValue] ), OrderChanges[changedAt] = _last ) & "" )
+		displayFolder: Changes
+		lineageTag: 4118d901-44d2-45e4-a66e-3f59037b80d1
+
+	/// New value of the field in the order's latest modification (blank if the field changed only earlier)
+	measure 'Latest New' =
+			VAR _last = CALCULATE ( MAX ( OrderChanges[changedAt] ), REMOVEFILTERS ( OrderChanges[fieldLabel] ) )
+			RETURN IF ( NOT ISEMPTY ( OrderChanges ), CALCULATE ( MAX ( OrderChanges[newValue] ), OrderChanges[changedAt] = _last ) & "" )
+		displayFolder: Changes
+		lineageTag: c3958e42-fdd3-4e37-82f9-55e6ec8c9c0c
+
+	/// Change rows to show. Searched order or drill-through: that order's full history.
+	/// Otherwise: orders loading in the selected period, limited by the Impact and Changed within slicers.
+	measure 'Visible Changes' =
+			VAR _drill = ISFILTERED ( DeliveryOrders[orderNumber] )
+			VAR _search = ISFILTERED ( 'Order Search'[Order #] )
+			VAR _orders = VALUES ( 'Order Search'[Order #] )
+			VAR _periodFilter = ISCROSSFILTERED ( Calendar )
+			VAR _dates = VALUES ( Calendar[Date] )
+			VAR _impF = ISFILTERED ( 'Change Impact'[Impact] )
+			VAR _impacts = VALUES ( 'Change Impact'[Impact] )
+			VAR _days = IF ( ISFILTERED ( 'Changed Within'[Changed within] ), MIN ( 'Changed Within'[Days] ) )
+			VAR _since = IF ( NOT ISBLANK ( _days ), TODAY () - _days )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            OrderChanges,
+			            SWITCH (
+			                TRUE (),
+			                _drill, TRUE (),
+			                _search, OrderChanges[orderNumber] IN _orders,
+			                ( NOT _periodFilter || OrderChanges[Loading Date] IN _dates )
+			                    && ( NOT _impF || OrderChanges[Impact] IN _impacts )
+			                    && ( ISBLANK ( _since ) || OrderChanges[changedAt] >= _since )
+			            )
+			        )
+			    )
+		formatString: 0
+		displayFolder: Change log
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000203
+
+	/// "n changes on m orders" for the current selection. Same rules as Visible Changes, written out here:
+	/// calling that measure per row would make every row look like a drill-through (context transition filters DeliveryOrders).
+	measure 'Change Log Summary' =
+			VAR _drill = ISFILTERED ( DeliveryOrders[orderNumber] )
+			VAR _search = ISFILTERED ( 'Order Search'[Order #] )
+			VAR _orders = VALUES ( 'Order Search'[Order #] )
+			VAR _periodFilter = ISCROSSFILTERED ( Calendar )
+			VAR _dates = VALUES ( Calendar[Date] )
+			VAR _impF = ISFILTERED ( 'Change Impact'[Impact] )
+			VAR _impacts = VALUES ( 'Change Impact'[Impact] )
+			VAR _days = IF ( ISFILTERED ( 'Changed Within'[Changed within] ), MIN ( 'Changed Within'[Days] ) )
+			VAR _since = IF ( NOT ISBLANK ( _days ), TODAY () - _days )
+			VAR _t =
+			    FILTER (
+			        OrderChanges,
+			        SWITCH (
+			            TRUE (),
+			            _drill, TRUE (),
+			            _search, OrderChanges[orderNumber] IN _orders,
+			            ( NOT _periodFilter || OrderChanges[Loading Date] IN _dates )
+			                && ( NOT _impF || OrderChanges[Impact] IN _impacts )
+			                && ( ISBLANK ( _since ) || OrderChanges[changedAt] >= _since )
+			        )
+			    )
+			// count as the table shows them: a change logged twice (same PDF arriving twice) is one row
+			VAR _n = COUNTROWS ( SUMMARIZE ( _t, OrderChanges[orderNumber], OrderChanges[Change], OrderChanges[oldValue], OrderChanges[newValue], OrderChanges[changedAt] ) )
+			VAR _o = COUNTROWS ( SUMMARIZE ( _t, OrderChanges[orderNumber] ) )
+			RETURN
+			    IF (
+			        ISBLANK ( _n ),
+			        "No changes for this selection",
+			        _n & IF ( _n = 1, " change", " changes" ) & " on " & _o & IF ( _o = 1, " order", " orders" )
+			    )
+		displayFolder: Change log
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000204
+
+	/// The order's current waybill: "v<n> / <date>", or "No waybill"
+	measure 'Current Waybill' =
+			VAR _o = SELECTEDVALUE ( OrderChanges[orderNumber] )
+			VAR _v = CALCULATE ( MAX ( GeneratedDeliveryNotes[version] ), GeneratedDeliveryNotes[orderNumber] = _o )
+			VAR _d = CALCULATE ( MAX ( GeneratedDeliveryNotes[versionDate] ), GeneratedDeliveryNotes[orderNumber] = _o )
+			// never blank: a table hides rows whose measures are all blank (e.g. orders cancelled before a waybill was made)
+			RETURN IF ( NOT ISBLANK ( _v ), "v" & _v & IF ( NOT ISBLANK ( _d ), " / " & _d ), "No waybill" )
+		displayFolder: Change log
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000205
+
+	/// SharePoint link to the order's current waybill
+	measure 'Current Waybill Link' =
+			VAR _o = SELECTEDVALUE ( OrderChanges[orderNumber] )
+			RETURN CALCULATE ( MAX ( GeneratedDeliveryNotes[sharepointUrl] ), GeneratedDeliveryNotes[orderNumber] = _o )
+		displayFolder: Change log
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000206
+		dataCategory: WebUrl
+
+	/// Font colour of the Impact column
+	measure 'Impact Color' =
+			SWITCH (
+			    SELECTEDVALUE ( OrderChanges[Impact Order] ),
+			    1, "#C00000",
+			    2, "#B45F06",
+			    "#6B7280"
+			)
+		displayFolder: Change log
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000209
+
+	column orderNumber
+		dataType: string
+		lineageTag: 1e65221e-2ede-4a48-81df-dd8a8b7b5dcf
+		summarizeBy: none
+		sourceColumn: orderNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column changedAt
+		dataType: dateTime
+		formatString: dd-MM-yyyy
+		lineageTag: 143ce9f0-e4d7-400d-8baa-9b9808681835
+		summarizeBy: none
+		sourceColumn: changedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column field
+		dataType: string
+		isHidden
+		lineageTag: 48ed6469-6f28-45aa-a368-9207f650b3fc
+		summarizeBy: none
+		sourceColumn: field
+
+		annotation SummarizationSetBy = Automatic
+
+	column fieldLabel
+		dataType: string
+		lineageTag: 756063ef-897e-41e5-a357-67ab41cc9a65
+		summarizeBy: none
+		sourceColumn: fieldLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	column oldValue
+		dataType: string
+		lineageTag: b21be596-da74-4a92-bfb1-cc5209112ca2
+		summarizeBy: none
+		sourceColumn: oldValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column newValue
+		dataType: string
+		lineageTag: 5e001c70-b1c2-4a97-b5aa-91bdda1b2565
+		summarizeBy: none
+		sourceColumn: newValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column sourcePdfFilename
+		dataType: string
+		isHidden
+		lineageTag: 95e41cbf-df57-41e1-a162-f5bc66f3dca7
+		summarizeBy: none
+		sourceColumn: sourcePdfFilename
+
+		annotation SummarizationSetBy = Automatic
+
+	column loggedAt
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 3d62c221-d4a3-4abd-90f3-118eaf74c577
+		summarizeBy: none
+		sourceColumn: loggedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Destination of the order (from DeliveryOrders)
+	column Destination = RELATED ( DeliveryOrders[dischargeCity] )
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000207
+		summarizeBy: none
+
+	/// Loading date of the order (from DeliveryOrders); drives the week filter
+	column 'Loading Date' = RELATED ( DeliveryOrders[Loading Date] )
+		dataType: dateTime
+		formatString: dd-MM-yyyy
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000208
+		summarizeBy: none
+
+	/// TRUE when a discharge-date change moves the order to another loading week.
+	/// Loading day approximated as the previous weekday (Danish holidays ignored).
+	column 'Week Moved' =
+			VAR _p = LEN ( OrderChanges[oldValue] ) = 10 && LEN ( OrderChanges[newValue] ) = 10
+			VAR _o = IF ( _p, IFERROR ( DATE ( VALUE ( RIGHT ( OrderChanges[oldValue], 4 ) ), VALUE ( MID ( OrderChanges[oldValue], 4, 2 ) ), VALUE ( LEFT ( OrderChanges[oldValue], 2 ) ) ), BLANK () ) )
+			VAR _n = IF ( _p, IFERROR ( DATE ( VALUE ( RIGHT ( OrderChanges[newValue], 4 ) ), VALUE ( MID ( OrderChanges[newValue], 4, 2 ) ), VALUE ( LEFT ( OrderChanges[newValue], 2 ) ) ), BLANK () ) )
+			VAR _oL = _o - SWITCH ( WEEKDAY ( _o, 2 ), 1, 3, 7, 2, 1 )
+			VAR _nL = _n - SWITCH ( WEEKDAY ( _n, 2 ), 1, 3, 7, 2, 1 )
+			RETURN
+			    OrderChanges[field] = "dischargeDate" && NOT ISBLANK ( _o ) && NOT ISBLANK ( _n )
+			        && ( WEEKNUM ( _oL, 21 ) <> WEEKNUM ( _nL, 21 ) || YEAR ( _oL - WEEKDAY ( _oL, 2 ) + 4 ) <> YEAR ( _nL - WEEKDAY ( _nL, 2 ) + 4 ) )
+		dataType: boolean
+		isHidden
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000210
+		summarizeBy: none
+
+	/// 1 = Action (cancelled / loading week moved), 2 = Check (waybill content), 3 = Info
+	column 'Impact Order' =
+			SWITCH (
+			    TRUE (),
+			    OrderChanges[field] = "cancelled" || OrderChanges[Week Moved], 1,
+			    OrderChanges[field] IN { "dischargeDate", "dischargeTime", "tonnage", "dischargeNumber", "buyerName", "buyerAddress",
+			                             "itemDescription", "materialLegalName", "idtfCode", "feedMaterialType" }, 2,
+			    3
+			)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000211
+		summarizeBy: none
+
+	/// How much the change matters: Action, Check or Info
+	column Impact = SWITCH ( OrderChanges[Impact Order], 1, "🔴 Action", 2, "🟠 Check", "⚪ Info" )
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000212
+		summarizeBy: none
+		sortByColumn: 'Impact Order'
+
+	/// Field label, with "· loading week moved" when a date change moves the week
+	column Change = OrderChanges[fieldLabel] & IF ( OrderChanges[Week Moved], " · loading week moved" )
+		dataType: string
+		lineageTag: 6c1d2e3f-0a1b-4c2d-8e3f-000000000213
+		summarizeBy: none
+
+	partition OrderChanges = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("inccsivbjpvu5m2tonv4qy6nne-bvbumamag2dejf4qyiprvghyp4.datawarehouse.fabric.microsoft.com"),
+				    SkodLort = Source{[Name="lh_DeliveryOrders"]}[Data],
+				    dbo_OrderChanges = SkodLort{[Schema="dbo",Item="orderchanges"]}[Data]
+				in
+				    dbo_OrderChanges
+
+	annotation PBI_ResultType = Table
+

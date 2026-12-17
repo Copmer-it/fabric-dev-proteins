@@ -1,0 +1,586 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "59d8c53f3c2b0606717a",
+  "position": {
+    "x": 24,
+    "y": 200,
+    "z": 2000,
+    "height": 248,
+    "width": 1232,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "orderNumber"
+                }
+              },
+              "queryRef": "DeliveryOrders.orderNumber",
+              "nativeQueryRef": "orderNumber",
+              "displayName": "Order #"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DeliveryOrders"
+                        }
+                      },
+                      "Property": "dischargeCity"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(DeliveryOrders.dischargeCity)",
+              "nativeQueryRef": "Destination",
+              "displayName": "Destination"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DeliveryOrders"
+                        }
+                      },
+                      "Property": "Loading Date"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(DeliveryOrders.Loading Date)",
+              "nativeQueryRef": "Loading Date",
+              "displayName": "Loading Date"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DeliveryOrders"
+                        }
+                      },
+                      "Property": "Discharge Date"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(DeliveryOrders.Discharge Date)",
+              "nativeQueryRef": "Discharge Date",
+              "displayName": "Discharge Date"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DeliveryOrders"
+                        }
+                      },
+                      "Property": "dischargeNumber"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(DeliveryOrders.dischargeNumber)",
+              "nativeQueryRef": "Discharge Number",
+              "displayName": "Discharge #"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "DeliveryOrders.Status",
+              "nativeQueryRef": "Status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "yourRef"
+                }
+              },
+              "queryRef": "DeliveryOrders.yourRef",
+              "nativeQueryRef": "yourRef",
+              "displayName": "Contract #"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "Changed"
+                }
+              },
+              "queryRef": "DeliveryOrders.Changed",
+              "nativeQueryRef": "Changed",
+              "displayName": "Changed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "Change Log Link"
+                }
+              },
+              "queryRef": "DeliveryOrders.Change Log Link",
+              "nativeQueryRef": "Change Log Link",
+              "displayName": "History"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "DeliveryOrders"
+                      }
+                    },
+                    "Property": "Loading Date"
+                  }
+                },
+                "Function": 3
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "161.49766781772541D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(DeliveryOrders.dischargeNumber)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160.1880352149379D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(DeliveryOrders.Discharge Date)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(DeliveryOrders.dischargeCity)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "114.20679886685552D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "DeliveryOrders.orderNumber"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "87.58073654390935D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "DeliveryOrders.Status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160.1880352149379D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(DeliveryOrders.Loading Date)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "DeliveryOrders.Change Log Link"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {}
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "urlIcon": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delivery orders'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'c4a9e0chg0tooltip001'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DeliveryOrders"
+                    }
+                  },
+                  "Property": "Search Subtitle"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F4E79'"
+                    }
+                  }
+                }
+              }
+            },
+            "italic": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "249dc841393951a7159e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "orderNumber"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "068d65ffe0cb72d86fc0",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DeliveryOrders"
+                  }
+                },
+                "Property": "dischargeCity"
+              }
+            },
+            "Function": 3
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "37110ea6c0bee2706c7b",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DeliveryOrders"
+                  }
+                },
+                "Property": "Discharge Date"
+              }
+            },
+            "Function": 3
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c53b953842e218bfc4fd",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DeliveryOrders"
+                  }
+                },
+                "Property": "dischargeNumber"
+              }
+            },
+            "Function": 3
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "93ec277677cdee1f26b2",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "Status"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e60b4fb78645749a92bd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "yourRef"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "3401e905827f19e85665",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DeliveryOrders"
+              }
+            },
+            "Property": "Visible Orders"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "DeliveryOrders",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 1,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Visible Orders"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "isHiddenInViewMode": true
+      }
+    ]
+  }
+}
